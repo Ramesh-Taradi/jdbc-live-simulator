@@ -1,0 +1,5 @@
+# Ignore OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

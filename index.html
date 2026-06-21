@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JDBC Live Code Simulator - Visualize Database Connectivity</title>
+  <meta name="description" content="An interactive simulator to visualize the life cycle of Java Database Connectivity (JDBC) step-by-step from loading driver to database execution.">
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  
+  <!-- Local Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card" aria-label="JDBC Simulator Card">
+    <h1>JDBC live code simulator</h1>
+    <p class="sub">Edit the code, then run it to visualize the pipeline live.</p>
+
+    <div class="layout-container">
+      <div class="left-panel">
+        <div class="scenario-container">
+          <label for="scenario-select" class="scenario-label">Load Template</label>
+          <select id="scenario-select" aria-label="Select JDBC Scenario Template">
+            <option value="default">MySQL Success Path</option>
+            <option value="postgres">PostgreSQL Success Path</option>
+            <option value="leak">Resource Leak (Warning)</option>
+            <option value="no-conn">Null Connection Error</option>
+            <option value="syntax">Syntax Error Code</option>
+          </select>
+        </div>
+
+        <div class="editor-container">
+          <textarea id="editor" rows="13" spellcheck="false" aria-label="Java Code Editor"></textarea>
+          <div id="editor-readonly" class="hidden"></div>
+        </div>
+
+        <div class="actions">
+          <button id="run-btn" title="Run the JDBC simulation">
+            <i class="ti ti-player-play" aria-hidden="true"></i> Run
+          </button>
+          <button id="reset-btn" title="Reset editor to default code">
+            <i class="ti ti-refresh" aria-hidden="true"></i> Reset
+          </button>
+          <button id="voice-btn" title="Toggle AI voice narration" class="voice-off" aria-pressed="false">
+            <i class="ti ti-volume-off" aria-hidden="true"></i> Voice
+          </button>
+        </div>
+        
+        <div class="tip-box" role="note">
+          <strong>Tip:</strong> Delete the <code>getConnection(...)</code> line and run it again to see the error path.
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <!-- Dynamic pipeline caption -->
+        <div id="pipeline-caption" role="status" aria-live="polite">Ready. Click "Run" to begin the JDBC lifecycle simulation.</div>
+
+        <!-- Connection pipeline SVG visualizer -->
+        <svg width="100%" viewBox="0 0 680 160" role="img" aria-labelledby="svg-title svg-desc">
+          <title id="svg-title">JDBC Connection Pipeline Flow</title>
+          <desc id="svg-desc">Four stages: Java application, JDBC API, JDBC driver, and database, connected by arrows with an animated marker showing the currently active step.</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          
+          <!-- Connection paths -->
+          <line id="conn0" class="conn" x1="172" y1="92" x2="186" y2="92" marker-end="url(#arrow)"/>
+          <line id="conn1" class="conn" x1="322" y1="92" x2="336" y2="92" marker-end="url(#arrow)"/>
+          <line id="conn2" class="conn" x1="472" y1="92" x2="486" y2="92" marker-end="url(#arrow)"/>
+          
+          <!-- Steps -->
+          <g id="box0" class="step-box c-blue" aria-label="Step 1: Java Application">
+            <rect x="36" y="60" width="136" height="64" rx="8" stroke-width="0.5"/>
+            <text class="th" x="104" y="82" text-anchor="middle" dominant-baseline="central">Java app</text>
+            <text class="ts" x="104" y="106" text-anchor="middle" dominant-baseline="central">Your code</text>
+          </g>
+          
+          <g id="box1" class="step-box c-purple" aria-label="Step 2: JDBC API">
+            <rect x="186" y="60" width="136" height="64" rx="8" stroke-width="0.5"/>
+            <text class="th" x="254" y="82" text-anchor="middle" dominant-baseline="central">JDBC API</text>
+            <text class="ts" x="254" y="106" text-anchor="middle" dominant-baseline="central">DriverManager</text>
+          </g>
+          
+          <g id="box2" class="step-box c-teal" aria-label="Step 3: JDBC Driver">
+            <rect x="336" y="60" width="136" height="64" rx="8" stroke-width="0.5"/>
+            <text class="th" x="404" y="82" text-anchor="middle" dominant-baseline="central">JDBC driver</text>
+            <text class="ts" x="404" y="106" text-anchor="middle" dominant-baseline="central">Vendor-specific</text>
+          </g>
+          
+          <g id="box3" class="step-box c-coral" aria-label="Step 4: Database">
+            <rect x="486" y="60" width="136" height="64" rx="8" stroke-width="0.5"/>
+            <text class="th" x="554" y="82" text-anchor="middle" dominant-baseline="central">Database</text>
+            <text class="ts" x="554" y="106" text-anchor="middle" dominant-baseline="central">Data store</text>
+          </g>
+          
+          <!-- Progress Indicator Dot -->
+          <circle id="dot" cx="104" cy="92" r="6"/>
+        </svg>
+
+        <div class="status-container">
+          <span class="status-label">Connection status</span>
+          <span id="status-badge" role="status"></span>
+        </div>
+        
+        <div id="log" aria-live="polite" aria-label="Execution Log Console"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Local Script File -->
+  <script src="app.js"></script>
+</body>
+</html>
